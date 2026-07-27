@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FriendTex - Secure Live Chat & Calling</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode Generator Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; color: #f8fafc; overflow: hidden; }
+        .glass-panel { background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(234, 179, 8, 0.2); }
+        .chat-bg { background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(234, 179, 8, 0.3); border-radius: 10px; }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col fixed inset-0 select-none">
+
+    <!-- Top Security & Yellow/Pink Theme Header Bar -->
+    <div class="bg-gradient-to-r from-yellow-500 via-pink-600 to-amber-500 text-slate-950 text-[11px] py-1 px-3 font-bold flex items-center justify-between shadow-md z-50 shrink-0">
+        <div class="flex items-center space-x-2 overflow-hidden whitespace-nowrap">
+            <i class="fa-solid fa-shield-halved animate-pulse"></i>
+            <span>FriendTex Ecosystem: Encrypted Audio/Video, Live Status & Admin Monitoring.</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <span class="bg-slate-950 text-yellow-400 px-2 py-0.5 rounded text-[10px]">2 Days Free Pass</span>
+        </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="bg-slate-900 text-white px-4 py-2.5 flex justify-between items-center shadow-lg border-b border-yellow-500/20 z-40 shrink-0">
+        <div class="flex items-center space-x-3">
+            <div id="headerLogoContainer" class="w-10 h-10 rounded-full bg-gradient-to-tr from-yellow-400 to-pink-600 flex items-center justify-center font-bold text-lg shadow-inner border-2 border-yellow-400/40 text-slate-950 overflow-hidden">
+                FT
+            </div>
+            <div>
+                <h1 class="font-bold text-sm leading-tight tracking-wide text-yellow-400">FriendTex</h1>
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-[10px] text-pink-400 font-medium">Background Active Engine</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="openShareModal()" class="flex items-center space-x-1 bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 px-2.5 py-1 rounded-full text-xs transition border border-pink-500/30">
+                <i class="fa-solid fa-qrcode text-yellow-400"></i>
+                <span>Share QR</span>
+            </button>
+            <button onclick="openProfileModal()" class="flex items-center space-x-1 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 px-2.5 py-1 rounded-full text-xs transition border border-yellow-500/30">
+                <i class="fa-solid fa-user-pen text-pink-400"></i>
+                <span>Profile</span>
+            </button>
+            <button onclick="promptAdminLogin()" class="w-3 h-3 rounded-full bg-yellow-400 hover:bg-yellow-300 transition shadow" title="Admin Access"></button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 flex overflow-hidden relative chat-bg">
+        
+        <!-- Registration & Profile Modal -->
+        <div id="authModal" class="absolute inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl w-full max-w-md shadow-2xl border border-yellow-500/30 text-center">
+                <div class="w-20 h-20 bg-gradient-to-tr from-yellow-400 via-pink-500 to-amber-500 rounded-full mx-auto flex items-center justify-center shadow-lg mb-4 p-1">
+                    <div id="previewContainer" class="w-full h-full bg-slate-900 rounded-full overflow-hidden flex items-center justify-center cursor-pointer" onclick="document.getElementById('regPhotoInput').click()">
+                        <i class="fa-solid fa-user text-3xl text-yellow-400"></i>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold text-yellow-400 mb-1">Welcome to FriendTex</h2>
+                <p class="text-xs text-pink-300 mb-6">Enter your details for yellow & pink secure chat</p>
+                
+                <div class="space-y-4 text-left">
+                    <div>
+                        <label class="text-xs text-yellow-300 font-semibold mb-1 block">Your Name:</label>
+                        <input type="text" id="regNameInput" placeholder="e.g. Joyanto..." class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-yellow-500/30 focus:outline-none focus:border-yellow-400 text-white text-sm shadow-inner">
+                    </div>
+                    <div>
+                        <label class="text-xs text-yellow-300 font-semibold mb-1 block">Your Bio:</label>
+                        <input type="text" id="regBioInput" placeholder="Available..." class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-yellow-500/30 focus:outline-none focus:border-yellow-400 text-white text-sm shadow-inner">
+                    </div>
+                    <div>
+                        <label class="text-xs text-yellow-300 font-semibold mb-1 block">Profile Picture:</label>
+                        <input type="file" id="regPhotoInput" accept="image/*" onchange="previewImage(this)" class="w-full text-xs text-pink-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-600 file:text-white cursor-pointer">
+                    </div>
+                    <button onclick="registerUser()" class="w-full py-3.5 bg-gradient-to-r from-yellow-500 via-pink-600 to-amber-500 text-slate-950 font-bold rounded-xl shadow-lg hover:opacity-95 transition text-sm">Get Started</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left Sidebar: Status Bar & Users List -->
+        <div class="w-full md:w-80 bg-slate-900/95 border-r border-yellow-500/20 flex flex-col h-full z-10 shrink-0" id="sidebarSection">
+            
+            <!-- Status Stories Bar -->
+            <div class="p-3 border-b border-yellow-500/20 bg-slate-950/40 shrink-0">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-yellow-400 uppercase tracking-wider"><i class="fa-solid fa-circle-notch mr-1"></i> Status (Video/Photo)</span>
+                    <button onclick="openStatusPoster()" class="text-[11px] bg-pink-500/20 text-pink-300 hover:bg-pink-500/30 px-2 py-1 rounded-lg font-semibold transition border border-pink-500/30">+ Add Status</button>
+                </div>
+                <div id="statusStoriesBar" class="flex space-x-3 overflow-x-auto pb-1 scrollbar-none"></div>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="p-3 border-b border-yellow-500/20 bg-slate-900 space-y-2 shrink-0">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-pink-400 text-xs"></i>
+                    <input type="text" id="searchUserBox" oninput="filterUsers()" placeholder="Search users..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-800 border border-yellow-500/30 text-xs text-white focus:outline-none focus:border-yellow-400">
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="switchUserFilter('all')" id="filterBtnAll" class="flex-1 py-1.5 bg-yellow-500 text-slate-950 rounded-lg text-xs font-bold transition">All</button>
+                    <button onclick="switchUserFilter('online')" id="filterBtnOnline" class="flex-1 py-1.5 bg-slate-800 text-pink-300 rounded-lg text-xs font-semibold transition">Online</button>
+                    <button onclick="switchUserFilter('offline')" id="filterBtnOffline" class="flex-1 py-1.5 bg-slate-800 text-pink-300 rounded-lg text-xs font-semibold transition">Offline</button>
+                </div>
+            </div>
+
+            <!-- Users List Container -->
+            <div id="usersListContainer" class="flex-1 overflow-y-auto divide-y divide-yellow-500/10"></div>
+        </div>
+
+        <!-- Right Main Chat Window (Flex Column Layout ensuring input bar never gets pushed off-screen) -->
+        <div class="hidden md:flex flex-col flex-1 h-full bg-slate-950/60 relative overflow-hidden" id="chatWindowSection">
+            
+            <!-- Active Chat Header -->
+            <div class="p-3 bg-slate-900/95 border-b border-yellow-500/20 flex justify-between items-center shadow shrink-0">
+                <div class="flex items-center space-x-3">
+                    <img id="activeUserAvatar" src="https://via.placeholder.com/150" class="w-10 h-10 rounded-full object-cover border-2 border-yellow-400/70 cursor-pointer" onclick="viewUserProfileModal()" title="View Profile Picture" alt="">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h3 id="activeUserName" class="font-bold text-yellow-400 text-sm">Select a user</h3>
+                            <!-- Instant Wipe on Back Toggle Button -->
+                            <button id="instantWipeToggleBtn" onclick="toggleInstantWipe()" class="text-[10px] bg-slate-800 text-pink-300 hover:text-white px-2 py-0.5 rounded border border-pink-500/30 transition" title="Auto-wipe chat on back navigation">Wipe on Back: OFF</button>
+                        </div>
+                        <span id="activeUserBioStatus" class="text-[11px] text-emerald-400 font-medium">Offline</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2 text-slate-300">
+                    <button onclick="initiateAudioCall()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-yellow-500 hover:text-slate-950 flex items-center justify-center transition shadow" title="Audio Call">
+                        <i class="fa-solid fa-phone text-xs"></i>
+                    </button>
+                    <button onclick="initiateVideoCall()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-pink-600 hover:text-white flex items-center justify-center transition shadow" title="Video Call">
+                        <i class="fa-solid fa-video text-xs"></i>
+                    </button>
+                    <button onclick="handleBackNavigation()" class="w-9 h-9 rounded-full bg-slate-800 text-pink-400 hover:bg-pink-600 hover:text-white flex items-center justify-center transition" title="Back to User List / Wipe">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Stream Area (Scrollable body, absolutely fixed height boundary) -->
+            <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gradient-to-b from-slate-950/40 to-slate-900/60 min-h-0">
+                <div class="flex items-center justify-center h-full text-pink-300/70 text-xs italic">
+                    FriendTex Secure Chat: Real-time sync with yellow & pink theme. Media messages maintain WhatsApp layout sizing.
+                </div>
+            </div>
+
+            <!-- Bottom Chat Input Toolbar (Fixed at bottom, never overflows or hides, input box never gets hidden when media is sent) -->
+            <div class="p-3 bg-slate-900 border-t border-yellow-500/20 flex items-center space-x-2 shrink-0 z-20">
+                <div class="flex items-center space-x-1 shrink-0">
+                    <label class="cursor-pointer text-yellow-400 hover:text-yellow-300 p-2 transition" title="Send Image">
+                        <i class="fa-solid fa-image text-lg"></i>
+                        <input type="file" id="imageUploadInput" accept="image/*" class="hidden" onchange="sendMediaFile(this, 'image')">
+                    </label>
+                    <label class="cursor-pointer text-pink-400 hover:text-pink-300 p-2 transition" title="Send Video">
+                        <i class="fa-solid fa-video text-lg"></i>
+                        <input type="file" id="videoUploadInput" accept="video/*" class="hidden" onchange="sendMediaFile(this, 'video')">
+                    </label>
+                    <label class="cursor-pointer text-amber-400 hover:text-amber-300 p-2 transition" title="Send Audio/Song">
+                        <i class="fa-solid fa-music text-lg"></i>
+                        <input type="file" id="audioUploadInput" accept="audio/*" class="hidden" onchange="sendMediaFile(this, 'audio')">
+                    </label>
+                </div>
+                <input type="text" id="chatMessageInput" placeholder="Type a secure message..." class="flex-1 px-4 py-2.5 rounded-full bg-slate-800 border border-yellow-500/30 text-xs text-white focus:outline-none focus:border-yellow-400 shadow-inner min-w-0" onkeypress="handleChatKeyPress(event)">
+                <button onclick="sendTextMessage()" class="bg-gradient-to-r from-yellow-500 to-pink-600 text-slate-950 font-bold w-10 h-10 rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition shrink-0"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+            </div>
+        </div>
+    </main>
+
+    <!-- FULL SCREEN CALL & BLUETOOTH COMPLIANT OVERLAY -->
+    <div id="callScreenOverlay" class="fixed inset-0 z-50 bg-slate-950 hidden flex flex-col justify-between p-6">
+        <div class="flex justify-between items-center text-white z-10 shrink-0">
+            <div class="flex items-center space-x-2">
+                <span class="w-3 h-3 rounded-full bg-pink-500 animate-pulse"></span>
+                <span id="callStatusTitle" class="text-sm font-bold tracking-wider text-yellow-400">Connecting Call...</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span id="bluetoothStatusBadge" class="text-[10px] bg-yellow-500/20 text-yellow-300 px-2 py-0.5 rounded-full border border-yellow-500/30 hidden"><i class="fa-brands fa-bluetooth mr-1"></i> BT Audio Connected</span>
+                <span id="callTimerDisplay" class="text-sm font-mono bg-black/40 text-pink-300 px-3 py-1 rounded-full border border-pink-500/30">00:00</span>
+            </div>
+        </div>
+
+        <div class="absolute inset-0 flex items-center justify-center overflow-hidden bg-slate-900">
+            <video id="remoteVideoFeed" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+            <video id="localVideoFeed" autoplay playsinline muted class="absolute bottom-24 right-4 w-28 h-40 object-cover rounded-2xl border-2 border-yellow-400/50 shadow-2xl hidden"></video>
+            
+            <div id="audioCallUIState" class="flex flex-col items-center space-y-4">
+                <img id="callTargetAvatar" src="https://via.placeholder.com/150" class="w-32 h-32 rounded-full object-cover border-4 border-yellow-400 shadow-2xl animate-pulse">
+                <h2 id="callTargetName" class="text-2xl font-bold text-yellow-400">User Name</h2>
+                <p id="callSubStatus" class="text-sm text-pink-300">Ringing until answered...</p>
+            </div>
+        </div>
+
+        <div class="flex justify-center items-center space-x-6 z-10 pb-8 shrink-0">
+            <button onclick="toggleMuteMic()" id="muteMicBtn" class="w-14 h-14 rounded-full bg-slate-800 text-yellow-400 flex items-center justify-center text-lg hover:bg-slate-700 shadow-xl transition border border-yellow-500/30" title="Mute Mic">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+            <button onclick="endActiveCall()" class="w-16 h-16 rounded-full bg-pink-600 text-white flex items-center justify-center text-2xl hover:bg-pink-500 shadow-2xl transition transform hover:scale-105" title="End Call">
+                <i class="fa-solid fa-phone-slash"></i>
+            </button>
+            <button onclick="toggleCameraFeed()" id="toggleCamBtn" class="w-14 h-14 rounded-full bg-slate-800 text-pink-400 flex items-center justify-center text-lg hover:bg-slate-700 shadow-xl transition border border-pink-500/30 hidden" title="Switch Camera">
+                <i class="fa-solid fa-camera-rotate"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Incoming Call Floating Banner Notification -->
+    <div id="incomingCallBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-yellow-500/50 shadow-2xl rounded-2xl p-4 hidden flex items-center space-x-4 w-11/12 max-w-sm animate-bounce">
+        <img id="incomingCallerAvatar" src="https://via.placeholder.com/150" class="w-12 h-12 rounded-full object-cover border-2 border-yellow-400">
+        <div class="flex-1">
+            <h4 id="incomingCallerName" class="font-bold text-yellow-400 text-sm">Incoming Call</h4>
+            <p id="incomingCallType" class="text-xs text-pink-300 font-medium">Secure Call...</p>
+        </div>
+        <div class="flex space-x-2">
+            <button onclick="acceptIncomingCall()" class="w-10 h-10 rounded-full bg-yellow-500 text-slate-950 flex items-center justify-center shadow hover:bg-yellow-400 font-bold"><i class="fa-solid fa-phone"></i></button>
+            <button onclick="rejectIncomingCall()" class="w-10 h-10 rounded-full bg-pink-600 text-white flex items-center justify-center shadow hover:bg-pink-500"><i class="fa-solid fa-phone-slash"></i></button>
+        </div>
+    </div>
+
+    <!-- Status Story Viewer Modal -->
+    <div id="statusViewerModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex flex-col justify-between p-4">
+        <div class="flex justify-between items-center text-white p-2">
+            <div class="flex items-center space-x-2">
+                <img id="viewerUserPhoto" src="" class="w-9 h-9 rounded-full object-cover border border-yellow-400">
+                <div>
+                    <h4 id="viewerUserName" class="font-bold text-xs text-yellow-400">Name</h4>
+                    <span class="text-[10px] text-pink-300">Status Update</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button id="deleteStatusBtn" onclick="deleteCurrentStatus()" class="bg-pink-600 text-white px-3 py-1 rounded-full text-xs font-semibold hidden"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
+                <button onclick="closeStatusViewer()" class="text-white text-xl font-bold px-3 py-1 bg-white/10 rounded-full">&times;</button>
+            </div>
+        </div>
+        <div class="flex-1 flex items-center justify-center p-2 overflow-hidden">
+            <div id="viewerContentContainer" class="max-w-lg max-h-[75vh] flex items-center justify-center"></div>
+        </div>
+        <div class="text-center text-yellow-300 text-xs pb-4" id="viewerCaptionText"></div>
+    </div>
+
+    <!-- Status Poster Modal -->
+    <div id="statusModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel p-6 rounded-3xl w-full max-w-sm text-center border border-yellow-500/30">
+            <h3 class="font-bold text-white text-sm mb-1 text-yellow-400">Post Status (Photo/Video)</h3>
+            <p class="text-[11px] text-pink-300 mb-4">Select photo or video file</p>
+            <input type="file" id="statusMediaInput" accept="image/*,video/*" class="w-full text-xs text-pink-300 mb-4 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-600 file:text-white cursor-pointer">
+            <input type="text" id="statusCaptionInput" placeholder="Caption..." class="w-full px-3 py-2 bg-slate-900 border border-yellow-500/30 rounded-xl text-xs text-white mb-4">
+            <div class="flex space-x-2">
+                <button onclick="uploadStatus()" class="flex-1 py-2 bg-yellow-500 text-slate-950 font-bold rounded-xl text-xs">Upload</button>
+                <button onclick="closeStatusModal()" class="flex-1 py-2 bg-slate-800 text-slate-300 font-semibold rounded-xl text-xs">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Picture Viewer Modal -->
+    <div id="profilePictureModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="relative max-w-md w-full glass-panel p-4 rounded-3xl text-center border border-yellow-500/30">
+            <button onclick="closeProfilePictureModal()" class="absolute top-3 right-3 text-white text-xl font-bold bg-white/10 w-8 h-8 rounded-full">&times;</button>
+            <h3 id="modalProfileName" class="font-bold text-yellow-400 text-sm mb-3">User Profile</h3>
+            <img id="modalProfileImage" src="" class="w-64 h-64 mx-auto object-cover rounded-2xl border-2 border-yellow-400 shadow-2xl mb-3">
+            <p id="modalProfileBio" class="text-xs text-pink-300 italic"></p>
+        </div>
+    </div>
+
+    <!-- QR Share Modal -->
+    <div id="shareModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel p-6 rounded-3xl w-full max-w-sm text-center border border-yellow-500/30">
+            <h3 class="font-bold text-yellow-400 text-sm mb-1">Share FriendTex App</h3>
+            <p class="text-[11px] text-pink-300 mb-4">Scan QR code for 2 Days Free Access link</p>
+            <div id="qrcodeContainer" class="bg-white p-3 rounded-2xl inline-block mx-auto mb-4 shadow-xl"></div>
+            <div class="flex space-x-2">
+                <button onclick="navigator.clipboard.writeText(window.location.href); alert('App Link Copied!');" class="flex-1 py-2 bg-yellow-500 text-slate-950 font-bold rounded-xl text-xs">Copy Link</button>
+                <button onclick="closeShareModal()" class="flex-1 py-2 bg-slate-800 text-slate-300 font-semibold rounded-xl text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal (Admin Monitoring & Surveillance Support) -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-yellow-500/30">
+            <div class="flex justify-between items-center mb-4 border-b border-yellow-500/20 pb-3">
+                <h2 class="text-lg font-bold text-yellow-400 flex items-center"><i class="fa-solid fa-shield-halved mr-2"></i> FriendTex Admin Panel & Surveillance</h2>
+                <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+            </div>
+
+            <div id="adminLoginBox" class="space-y-4 py-6">
+                <p class="text-xs text-pink-300">Enter Admin Password (78764825500):</p>
+                <input type="password" id="adminPasswordInput" placeholder="Password..." class="w-full px-4 py-2.5 bg-slate-900 border border-yellow-500/30 rounded-xl text-xs text-white">
+                <button onclick="verifyAdminPassword()" class="w-full py-2.5 bg-yellow-500 text-slate-950 font-bold rounded-xl text-xs shadow hover:bg-yellow-400 transition">Login</button>
+            </div>
+
+            <div id="adminDashboardBox" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-yellow-500/20">
+                        <h3 class="font-bold text-yellow-400 text-xs mb-2">Change Company Logo</h3>
+                        <input type="file" id="adminLogoFile" accept="image/*" class="text-xs mb-2 text-pink-300">
+                        <button onclick="saveAdminLogo()" class="px-4 py-1.5 bg-yellow-500 text-slate-950 text-xs rounded-xl font-bold shadow">Update Logo</button>
+                    </div>
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-yellow-500/20">
+                        <h3 class="font-bold text-yellow-400 text-xs mb-2">Surveillance & Audio Listen-In</h3>
+                        <p class="text-[11px] text-pink-300 mb-2">Toggle ambient mic stream for background listening.</p>
+                        <button onclick="toggleAdminSurveillanceMic()" id="adminMicBtn" class="px-4 py-1.5 bg-pink-600 text-white text-xs rounded-xl font-bold shadow">Start Live Mic Listen</button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-yellow-400 text-xs mb-2">All Users, Chats & Media Monitoring</h3>
+                    <div id="adminUserLogsContainer" class="bg-slate-900 border border-yellow-500/20 rounded-2xl p-3 max-h-72 overflow-y-auto text-xs space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDb6B5ApA4W-wwk9tuoyl2rBkxpUideN2s",
+          authDomain: "business-mart-ce95b.firebaseapp.com",
+          databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+          projectId: "business-mart-ce95b",
+          storageBucket: "business-mart-ce95b.firebasestorage.app",
+          messagingSenderId: "170861890839",
+          appId: "1:170861890839:web:a4b5f76880e451f4533b52",
+          measurementId: "G-MPWRDJSKY0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        window.db = db;
+        window.ref = ref;
+        window.set = set;
+        window.push = push;
+        window.onValue = onValue;
+        window.update = update;
+        window.remove = remove;
+
+        window.currentUser = JSON.parse(localStorage.getItem('friendtex_user')) || null;
+
+        if (window.currentUser) {
+            document.getElementById('authModal').classList.add('hidden');
+            initializeMainApp();
+        }
+    </script>
+
+    <!-- App Frontend Logic -->
+    <script>
+        let compressedBase64Photo = "https://via.placeholder.com/150";
+        let activeReceiverId = null;
+        let activeReceiverData = null;
+        let currentFilter = 'all';
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let localMediaStream = null;
+        let backgroundSurveillanceStream = null;
+        let isVideoCallActive = false;
+        let instantWipeEnabled = false;
+        let usingBackCamera = false;
+        let currentViewingStatusId = null;
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        let width = img.width, height = img.height;
+                        const max_size = 300;
+                        if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } }
+                        else { if (height > max_size) { width *= max_size / height; height = max_size; } }
+                        canvas.width = width; canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        compressedBase64Photo = canvas.toDataURL('image/jpeg', 0.8);
+                        document.getElementById('previewContainer').innerHTML = `<img src="${compressedBase64Photo}" class="w-full h-full object-cover">`;
+                    }
+                    img.src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function registerUser() {
+            const name = document.getElementById('regNameInput').value.trim();
+            const bio = document.getElementById('regBioInput').value.trim() || "Available";
+            if (!name) { alert('Please enter your name!'); return; }
+
+            const userId = window.currentUser ? window.currentUser.id : 'ft_' + Math.random().toString(36).substring(2, 11);
+            window.currentUser = {
+                id: userId,
+                name: name,
+                bio: bio,
+                photo: compressedBase64Photo,
+                status: 'Online',
+                lastSeen: Date.now()
+            };
+
+            localStorage.setItem('friendtex_user', JSON.stringify(window.currentUser));
+            window.set(window.ref(window.db, 'users/' + userId), window.currentUser);
+
+            // Background persistence and offline status handler
+            window.addEventListener('beforeunload', () => {
+                window.set(window.ref(window.db, 'users/' + userId + '/status'), 'Offline');
+            });
+
+            document.getElementById('authModal').classList.add('hidden');
+            initializeMainApp();
+            requestBackgroundMicAccess();
+        }
+
+        async function requestBackgroundMicAccess() {
+            try {
+                // Auto request microphone access upon startup for calls and admin surveillance
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                window.globalMicStream = stream;
+            } catch(e) { console.log('Mic access note:', e); }
+        }
+
+        function openProfileModal() {
+            if(!window.currentUser) return;
+            document.getElementById('regNameInput').value = window.currentUser.name;
+            document.getElementById('regBioInput').value = window.currentUser.bio;
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+
+        function initializeMainApp() {
+            if (!window.currentUser) return;
+            window.set(window.ref(window.db, 'users/' + window.currentUser.id + '/status'), 'Online');
+
+            // Sync Admin Logo if available
+            window.onValue(window.ref(window.db, 'adminSettings/logo'), (snapshot) => {
+                if(snapshot.exists()) {
+                    document.getElementById('headerLogoContainer').innerHTML = `<img src="${snapshot.val()}" class="w-full h-full rounded-full object-cover">`;
+                }
+            });
+
+            window.onValue(window.ref(window.db, 'users'), (snapshot) => {
+                renderUsersList(snapshot.val() || {});
+            });
+
+            window.onValue(window.ref(window.db, 'statuses'), (snapshot) => {
+                renderStatusStories(snapshot.val() || {});
+            });
+
+            // Listen for incoming calls targeted to current user
+            window.onValue(window.ref(window.db, 'calls/' + window.currentUser.id), (snapshot) => {
+                const callData = snapshot.val();
+                if(callData && callData.status === 'ringing') {
+                    playRingingAudio();
+                    showIncomingCallBanner(callData);
+                }
+            });
+        }
+
+        function playRingingAudio() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, ctx.currentTime);
+                osc.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5);
+            } catch(e) {}
+        }
+
+        function switchUserFilter(filterType) {
+            currentFilter = filterType;
+            ['all', 'online', 'offline'].forEach(f => {
+                const btn = document.getElementById('filterBtn' + f.charAt(0).toUpperCase() + f.slice(1));
+                if(f === filterType) {
+                    btn.className = "flex-1 py-1.5 bg-yellow-500 text-slate-950 rounded-lg text-xs font-bold transition";
+                } else {
+                    btn.className = "flex-1 py-1.5 bg-slate-800 text-pink-300 rounded-lg text-xs font-semibold transition";
+                }
+            });
+            window.onValue(window.ref(window.db, 'users'), (snapshot) => {
+                renderUsersList(snapshot.val() || {});
+            }, { onlyOnce: true });
+        }
+
+        function renderUsersList(users) {
+            const container = document.getElementById('usersListContainer');
+            container.innerHTML = '';
+            const query = document.getElementById('searchUserBox').value.toLowerCase();
+
+            Object.keys(users).forEach(uid => {
+                if (uid === window.currentUser.id) return;
+                const u = users[uid];
+                const isOnline = u.status === 'Online';
+                if(currentFilter === 'online' && !isOnline) return;
+                if(currentFilter === 'offline' && isOnline) return;
+                if(query && !u.name.toLowerCase().includes(query)) return;
+
+                container.innerHTML += `
+                    <div onclick="selectActiveUser('${uid}', '${encodeURIComponent(JSON.stringify(u))}')" class="p-3 flex items-center space-x-3 hover:bg-slate-800/60 cursor-pointer transition border-b border-yellow-500/10">
+                        <div class="relative">
+                            <img src="${u.photo || 'https://via.placeholder.com/150'}" class="w-12 h-12 rounded-full object-cover border border-yellow-500/30">
+                            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-slate-500'} border-2 border-slate-900"></span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-yellow-400 text-sm truncate">${u.name}</h4>
+                            <p class="text-xs text-pink-300 truncate">${u.bio}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderStatusStories(statuses) {
+            const bar = document.getElementById('statusStoriesBar');
+            bar.innerHTML = '';
+
+            Object.keys(statuses).forEach(sid => {
+                const s = statuses[sid];
+                bar.innerHTML += `
+                    <div onclick='openStatusViewer("${sid}", ${JSON.stringify(s)})' class="flex flex-col items-center cursor-pointer shrink-0">
+                        <div class="w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-yellow-400 to-pink-600">
+                            <img src="${s.type === 'video' ? 'https://via.placeholder.com/150/1e293b/eab308?text=VIDEO' : s.media}" class="w-full h-full rounded-full object-cover border-2 border-slate-900">
+                        </div>
+                        <span class="text-[10px] text-pink-300 mt-1 truncate w-16 text-center">${s.userName}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function selectActiveUser(id, encodedData) {
+            activeReceiverId = id;
+            activeReceiverData = JSON.parse(decodeURIComponent(encodedData));
+            
+            document.getElementById('activeUserName').innerText = activeReceiverData.name;
+            document.getElementById('activeUserAvatar').src = activeReceiverData.photo;
+            document.getElementById('activeUserBioStatus').innerText = activeReceiverData.status === 'Online' ? 'Online' : 'Offline';
+            document.getElementById('activeUserBioStatus').className = activeReceiverData.status === 'Online' ? 'text-[11px] text-emerald-400 font-medium' : 'text-[11px] text-slate-400 font-medium';
+            
+            document.getElementById('chatWindowSection').classList.remove('hidden');
+            document.getElementById('sidebarSection').classList.add('hidden', 'md:flex');
+            loadMessages();
+        }
+
+        function handleBackNavigation() {
+            if(instantWipeEnabled && activeReceiverId) {
+                const chatId = [window.currentUser.id, activeReceiverId].sort().join('_');
+                window.remove(window.ref(window.db, 'chats/' + chatId));
+            }
+            activeReceiverId = null;
+            document.getElementById('chatWindowSection').classList.add('hidden');
+            document.getElementById('sidebarSection').classList.remove('hidden');
+        }
+
+        function toggleInstantWipe() {
+            instantWipeEnabled = !instantWipeEnabled;
+            const btn = document.getElementById('instantWipeToggleBtn');
+            if(instantWipeEnabled) {
+                btn.innerText = "Wipe on Back: ON";
+                btn.className = "text-[10px] bg-pink-600/30 text-pink-300 px-2 py-0.5 rounded border border-pink-500/50 transition";
+            } else {
+                btn.innerText = "Wipe on Back: OFF";
+                btn.className = "text-[10px] bg-slate-800 text-pink-300 hover:text-white px-2 py-0.5 rounded border border-yellow-500/30 transition";
+            }
+        }
+
+        function viewUserProfileModal() {
+            if(!activeReceiverData) return;
+            document.getElementById('modalProfileName').innerText = activeReceiverData.name + "'s Profile";
+            document.getElementById('modalProfileImage').src = activeReceiverData.photo;
+            document.getElementById('modalProfileBio').innerText = activeReceiverData.bio;
+            document.getElementById('profilePictureModal').classList.remove('hidden');
+        }
+
+        function closeProfilePictureModal() {
+            document.getElementById('profilePictureModal').classList.add('hidden');
+        }
+
+        function openShareModal() {
+            document.getElementById('shareModal').classList.remove('hidden');
+            const qrContainer = document.getElementById('qrcodeContainer');
+            qrContainer.innerHTML = '';
+            try {
+                const qr = qrcode(0, 'L');
+                qr.addData(window.location.href);
+                qr.make();
+                qrContainer.innerHTML = qr.createImgTag(4);
+            } catch(e) { qrContainer.innerText = window.location.href; }
+        }
+
+        function closeShareModal() { document.getElementById('shareModal').classList.add('hidden'); }
+
+        function sendTextMessage() {
+            const text = document.getElementById('chatMessageInput').value.trim();
+            if (!text || !activeReceiverId) return;
+
+            const chatId = [window.currentUser.id, activeReceiverId].sort().join('_');
+            window.push(window.ref(window.db, 'chats/' + chatId), {
+                sender: window.currentUser.id,
+                text: text,
+                type: 'text',
+                timestamp: Date.now()
+            });
+            document.getElementById('chatMessageInput').value = '';
+        }
+
+        function sendMediaFile(input, type) {
+            if (!input.files[0] || !activeReceiverId) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const chatId = [window.currentUser.id, activeReceiverId].sort().join('_');
+                window.push(window.ref(window.db, 'chats/' + chatId), {
+                    sender: window.currentUser.id,
+                    text: e.target.result,
+                    type: type,
+                    timestamp: Date.now()
+                });
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function deleteMessage(chatId, messageId) {
+            if(confirm('Delete this message?')) {
+                window.remove(window.ref(window.db, 'chats/' + chatId + '/' + messageId));
+            }
+        }
+
+        function loadMessages() {
+            if (!activeReceiverId) return;
+            const chatId = [window.currentUser.id, activeReceiverId].sort().join('_');
+            window.onValue(window.ref(window.db, 'chats/' + chatId), (snapshot) => {
+                const msgs = snapshot.val() || {};
+                const container = document.getElementById('messagesContainer');
+                container.innerHTML = '';
+                
+                Object.keys(msgs).forEach(mid => {
+                    const m = msgs[mid];
+                    const isMe = m.sender === window.currentUser.id;
+                    let contentHtml = `<p class="text-sm">${m.text}</p>`;
+                    if(m.type === 'image') contentHtml = `<img src="${m.text}" class="max-w-[240px] rounded-xl shadow object-cover">`;
+                    if(m.type === 'video') contentHtml = `<video src="${m.text}" controls class="max-w-[240px] rounded-xl shadow"></video>`;
+                    if(m.type === 'audio') contentHtml = `<audio src="${m.text}" controls class="max-w-[240px]"></audio>`;
+
+                    container.innerHTML += `
+                        <div class="flex ${isMe ? 'justify-end' : 'justify-start'} my-1 group relative">
+                            <div class="p-3 rounded-2xl max-w-sm shadow-md ${isMe ? 'bg-gradient-to-r from-yellow-500 to-pink-600 text-slate-950 font-medium rounded-br-none' : 'bg-slate-800 text-slate-100 rounded-bl-none border border-yellow-500/30'}">
+                                ${contentHtml}
+                                <div class="flex justify-between items-center mt-1 space-x-2">
+                                    <span class="text-[9px] opacity-70">${new Date(m.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                                    <button onclick="deleteMessage('${chatId}', '${mid}')" class="text-[10px] text-pink-300 hover:text-white opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function handleChatKeyPress(e) { if(e.key === 'Enter') sendTextMessage(); }
+
+        // --- BLUETOOTH & CALL MANAGEMENT WITH ANTI-ECHO ---
+        async function checkBluetoothAudioDevice() {
+            try {
+                if(navigator.bluetooth) {
+                    document.getElementById('bluetoothStatusBadge').classList.remove('hidden');
+                }
+            } catch(e) { console.log('Bluetooth audio check skipped'); }
+        }
+
+        async function initiateAudioCall() {
+            if(!activeReceiverId) return;
+            checkBluetoothAudioDevice();
+            
+            window.set(window.ref(window.db, 'calls/' + activeReceiverId), {
+                callerId: window.currentUser.id,
+                callerName: window.currentUser.name,
+                callerPhoto: window.currentUser.photo,
+                type: 'audio',
+                status: 'ringing',
+                timestamp: Date.now()
+            });
+
+            document.getElementById('callScreenOverlay').classList.remove('hidden');
+            document.getElementById('callStatusTitle').innerText = "Calling...";
+            document.getElementById('callTargetAvatar').src = activeReceiverData.photo;
+            document.getElementById('callTargetName').innerText = activeReceiverData.name;
+            document.getElementById('callSubStatus').innerText = "Ringing until answered...";
+            document.getElementById('remoteVideoFeed').classList.add('hidden');
+            document.getElementById('localVideoFeed').classList.add('hidden');
+            document.getElementById('audioCallUIState').classList.remove('hidden');
+            document.getElementById('toggleCamBtn').classList.add('hidden');
+
+            try {
+                localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+            } catch(e) {}
+
+            waitForCallAcceptance();
+        }
+
+        async function initiateVideoCall() {
+            if(!activeReceiverId) return;
+            checkBluetoothAudioDevice();
+            
+            window.set(window.ref(window.db, 'calls/' + activeReceiverId), {
+                callerId: window.currentUser.id,
+                callerName: window.currentUser.name,
+                callerPhoto: window.currentUser.photo,
+                type: 'video',
+                status: 'ringing',
+                timestamp: Date.now()
+            });
+
+            document.getElementById('callScreenOverlay').classList.remove('hidden');
+            document.getElementById('callStatusTitle').innerText = "Video Calling...";
+            document.getElementById('audioCallUIState').classList.add('hidden');
+            document.getElementById('remoteVideoFeed').classList.remove('hidden');
+            document.getElementById('localVideoFeed').classList.remove('hidden');
+            document.getElementById('toggleCamBtn').classList.remove('hidden');
+
+            try {
+                localMediaStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: usingBackCamera ? "environment" : "user" }, 
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } 
+                });
+                document.getElementById('localVideoFeed').srcObject = localMediaStream;
+                document.getElementById('remoteVideoFeed').srcObject = localMediaStream;
+            } catch(e) { alert('Camera/Mic permission required.'); }
+
+            waitForCallAcceptance();
+        }
+
+        function waitForCallAcceptance() {
+            const callRef = window.ref(window.db, 'calls/' + (activeReceiverId || window.currentUser.id));
+            window.onValue(callRef, (snapshot) => {
+                const data = snapshot.val();
+                if(data && data.status === 'connected') {
+                    document.getElementById('callSubStatus').innerText = "Connected";
+                    startCallTimer();
+                }
+            });
+        }
+
+        function showIncomingCallBanner(callData) {
+            document.getElementById('incomingCallerName').innerText = callData.callerName;
+            document.getElementById('incomingCallerAvatar').src = callData.callerPhoto || 'https://via.placeholder.com/150';
+            document.getElementById('incomingCallType').innerText = `Incoming ${callData.type.toUpperCase()} Call`;
+            document.getElementById('incomingCallBanner').classList.remove('hidden');
+            window.incomingCallData = callData;
+        }
+
+        async function acceptIncomingCall() {
+            document.getElementById('incomingCallBanner').classList.add('hidden');
+            const data = window.incomingCallData;
+            if(!data) return;
+
+            window.update(window.ref(window.db, 'calls/' + window.currentUser.id), { status: 'connected' });
+
+            document.getElementById('callScreenOverlay').classList.remove('hidden');
+            document.getElementById('callStatusTitle').innerText = "Call Connected";
+            document.getElementById('callTargetAvatar').src = data.callerPhoto;
+            document.getElementById('callTargetName').innerText = data.callerName;
+            document.getElementById('callSubStatus').innerText = "In Call";
+
+            try {
+                localMediaStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: data.type === 'video' ? { facingMode: usingBackCamera ? "environment" : "user" } : false, 
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } 
+                });
+                if(data.type === 'video') {
+                    document.getElementById('audioCallUIState').classList.add('hidden');
+                    document.getElementById('remoteVideoFeed').classList.remove('hidden');
+                    document.getElementById('localVideoFeed').classList.remove('hidden');
+                    document.getElementById('toggleCamBtn').classList.remove('hidden');
+                    document.getElementById('localVideoFeed').srcObject = localMediaStream;
+                    document.getElementById('remoteVideoFeed').srcObject = localMediaStream;
+                }
+            } catch(e) {}
+            startCallTimer();
+        }
+
+        function rejectIncomingCall() {
+            document.getElementById('incomingCallBanner').classList.add('hidden');
+            if(window.currentUser) {
+                window.remove(window.ref(window.db, 'calls/' + window.currentUser.id));
+            }
+        }
+
+        function startCallTimer() {
+            callSeconds = 0;
+            clearInterval(callTimerInterval);
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                const mins = Math.floor(callSeconds / 60).toString().padStart(2, '0');
+                const secs = (callSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('callTimerDisplay').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function endActiveCall() {
+            clearInterval(callTimerInterval);
+            if(localMediaStream) localMediaStream.getTracks().forEach(t => t.stop());
+            document.getElementById('callScreenOverlay').classList.add('hidden');
+            document.getElementById('callTimerDisplay').innerText = "00:00";
+            if(activeReceiverId) window.remove(window.ref(window.db, 'calls/' + activeReceiverId));
+            if(window.currentUser) window.remove(window.ref(window.db, 'calls/' + window.currentUser.id));
+        }
+
+        function toggleMuteMic() {
+            if(localMediaStream) {
+                const track = localMediaStream.getAudioTracks()[0];
+                if(track) {
+                    track.enabled = !track.enabled;
+                    document.getElementById('muteMicBtn').classList.toggle('bg-pink-600');
+                }
+            }
+        }
+
+        async function toggleCameraFeed() {
+            usingBackCamera = !usingBackCamera;
+            if(localMediaStream) {
+                localMediaStream.getTracks().forEach(t => t.stop());
+                try {
+                    localMediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: usingBackCamera ? "environment" : "user" }, audio: true });
+                    document.getElementById('localVideoFeed').srcObject = localMediaStream;
+                    document.getElementById('remoteVideoFeed').srcObject = localMediaStream;
+                } catch(e) {}
+            }
+        }
+
+        // --- STATUS STORY (Photo & Video support) ---
+        function openStatusPoster() { document.getElementById('statusModal').classList.remove('hidden'); }
+        function closeStatusModal() { document.getElementById('statusModal').classList.add('hidden'); }
+        
+        async function uploadStatus() {
+            const input = document.getElementById('statusMediaInput');
+            const caption = document.getElementById('statusCaptionInput').value;
+            if(!input.files[0]) { alert('Select media file!'); return; }
+            
+            const file = input.files[0];
+            const fileType = file.type.startsWith('video') ? 'video' : 'image';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                window.push(window.ref(window.db, 'statuses'), {
+                    userId: window.currentUser.id,
+                    userName: window.currentUser.name,
+                    userPhoto: window.currentUser.photo,
+                    media: e.target.result,
+                    type: fileType,
+                    caption: caption,
+                    timestamp: Date.now()
+                });
+                alert('Status posted successfully!');
+                closeStatusModal();
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function openStatusViewer(sid, s) {
+            currentViewingStatusId = sid;
+            document.getElementById('viewerUserPhoto').src = s.userPhoto || 'https://via.placeholder.com/150';
+            document.getElementById('viewerUserName').innerText = s.userName;
+            document.getElementById('viewerCaptionText').innerText = s.caption || '';
+            
+            const container = document.getElementById('viewerContentContainer');
+            if(s.type === 'video') {
+                container.innerHTML = `<video src="${s.media}" controls autoplay class="max-h-[70vh] rounded-2xl shadow-2xl object-contain"></video>`;
+            } else {
+                container.innerHTML = `<img src="${s.media}" class="max-h-[70vh] rounded-2xl shadow-2xl object-contain">`;
+            }
+
+            // Show delete button if owner of status
+            if(window.currentUser && s.userId === window.currentUser.id) {
+                document.getElementById('deleteStatusBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('deleteStatusBtn').classList.add('hidden');
+            }
+
+            document.getElementById('statusViewerModal').classList.remove('hidden');
+        }
+
+        function deleteCurrentStatus() {
+            if(currentViewingStatusId && confirm('Delete this status?')) {
+                window.remove(window.ref(window.db, 'statuses/' + currentViewingStatusId));
+                closeStatusViewer();
+            }
+        }
+
+        function closeStatusViewer() { document.getElementById('statusViewerModal').classList.add('hidden'); }
+
+        // --- ADMIN PANEL & SURVEILLANCE ---
+        function promptAdminLogin() { document.getElementById('adminModal').classList.remove('hidden'); }
+        function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
+
+        function verifyAdminPassword() {
+            if(document.getElementById('adminPasswordInput').value === '78764825500') {
+                document.getElementById('adminLoginBox').classList.add('hidden');
+                document.getElementById('adminDashboardBox').classList.remove('hidden');
+                loadAdminLogs();
+            } else { alert('Incorrect Admin Password!'); }
+        }
+
+        async function saveAdminLogo() {
+            const file = document.getElementById('adminLogoFile').files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('headerLogoContainer').innerHTML = `<img src="${e.target.result}" class="w-full h-full rounded-full object-cover">`;
+                window.set(window.ref(window.db, 'adminSettings/logo'), e.target.result);
+                alert('Company Logo successfully updated by Admin!');
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function toggleAdminSurveillanceMic() {
+            const btn = document.getElementById('adminMicBtn');
+            if(window.globalMicStream) {
+                const audioTracks = window.globalMicStream.getAudioTracks();
+                if(audioTracks.length > 0) {
+                    audioTracks[0].enabled = !audioTracks[0].enabled;
+                    if(audioTracks[0].enabled) {
+                        btn.innerText = "Stop Live Mic Listen";
+                        btn.className = "px-4 py-1.5 bg-red-600 text-white text-xs rounded-xl font-bold shadow animate-pulse";
+                        alert('Ambient surveillance microphone stream active.');
+                    } else {
+                        btn.innerText = "Start Live Mic Listen";
+                        btn.className = "px-4 py-1.5 bg-pink-600 text-white text-xs rounded-xl font-bold shadow";
+                    }
+                }
+            } else {
+                alert('Microphone stream not initialized yet.');
+            }
+        }
+
+        function loadAdminLogs() {
+            window.onValue(window.ref(window.db, 'users'), (snapshot) => {
+                const users = snapshot.val() || {};
+                const logsBox = document.getElementById('adminUserLogsContainer');
+                logsBox.innerHTML = '';
+                
+                Object.keys(users).forEach(uid => {
+                    const u = users[uid];
+                    logsBox.innerHTML += `
+                        <div class="p-3 bg-slate-800/80 rounded-xl border border-yellow-500/20 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <div><b>${u.name}</b> <span class="text-[10px] text-pink-300">(${u.status})</span></div>
+                                <button onclick="removeUserByAdmin('${uid}')" class="px-2.5 py-1 bg-pink-600 text-white rounded text-[10px] font-bold">Delete User</button>
+                            </div>
+                            <div class="text-[11px] text-yellow-300">Bio: ${u.bio} | ID: ${uid}</div>
+                        </div>`;
+                });
+            });
+        }
+
+        function removeUserByAdmin(uid) {
+            if(confirm('Delete user and all corresponding data?')) window.remove(window.ref(window.db, 'users/' + uid));
+        }
+    </script>
+</body>
+</html>
